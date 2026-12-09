@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mullaperiyar Dam Level</title>
+<meta name="description" content="Daily water level of the Mullaperiyar (Periyar) dam against its 142 ft danger level.">
+<style>
+  :root{
+    --vh:100vh;
+    --head:clamp(92px, calc(var(--vh) * .15), 150px);
+    --water-top:#52b6ff;
+    --water-bot:#0a3a8a;
+    --danger:#ff5252;
+  }
+  @supports (height:100dvh){ :root{ --vh:100dvh; } }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{
+    background:linear-gradient(#08111f, #12213a);
+    color:#fff;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    overflow:hidden;
+  }
+  .stage{ position:fixed; inset:0; }
+
+  /* ---------- header ---------- */
+  header{ position:absolute; z-index:5; top:max(18px,3vh); left:max(18px,5vw); }
+  header h1{ font-size:clamp(20px,3.4vw,30px); font-weight:650; letter-spacing:.01em; }
+  header p{ margin-top:4px; font-size:clamp(12px,1.6vw,14px); color:#9db2cf; letter-spacing:.06em; text-transform:uppercase; }
+
+  /* ---------- danger marker ---------- */
+  .danger-line{
+    position:absolute; left:0; right:0; top:var(--head); z-index:4;
+    border-top:2px dashed var(--danger);
+    pointer-events:none;
+  }
+  .danger-line span{
+    position:absolute; right:max(14px,3vw); top:-30px;
+    background:var(--danger); color:#fff;
+    font-size:12px; font-weight:650; letter-spacing:.08em; text-transform:uppercase;
+    padding:5px 10px; border-radius:999px; white-space:nowrap;
+  }
+
+  /* ---------- water body ---------- */
+  .water{
+    position:absolute; left:0; right:0; bottom:0; z-index:2;
+    height:0;
+    background:linear-gradient(var(--water-top), var(--water-bot) 88%);
+    transition:height 3.6s cubic-bezier(.25,.8,.25,1);
+  }
+  .water.is-danger{ --water-top:#ff8d7c; --water-bot:#8d1c1c; }
+
+  .wave{
+    position:absolute; left:0; right:0; height:24px;
+    background:var(--water-top);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 24'%3E%3Cpath d='M0 14Q150 2 300 14T600 14T900 14T1200 14V24H0Z'/%3E%3C/svg%3E") repeat-x 0 0 / 1200px 24px;
+            mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 24'%3E%3Cpath d='M0 14Q150 2 300 14T600 14T900 14T1200 14V24H0Z'/%3E%3C/svg%3E") repeat-x 0 0 / 1200px 24px;
+  }
+  .wave.a{ top:-21px; opacity:.95; animation:driftA 8s linear infinite; }
+  .wave.b{ top:-26px; opacity:.5;  animation:driftB 13s linear infinite; }
+  @keyframes driftA{ from{ -webkit-mask-position:0 0; mask-position:0 0; } to{ -webkit-mask-position:-1200px 0; mask-position:-1200px 0; } }
+  @keyframes driftB{ from{ -webkit-mask-position:-1500px 0; mask-position:-1500px 0; } to{ -webkit-mask-position:-300px 0; mask-position:-300px 0; } }
+
+  /* ---------- readout ---------- */
+  .readout{
+    position:absolute; z-index:6;
+    left:max(18px,5vw); bottom:max(24px,5vh);
+    max-width:min(62vw,640px);
+    text-shadow:0 2px 14px rgba(0,0,0,.4);
+  }
+  .pct{ font-size:clamp(58px,12vw,128px); font-weight:700; line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .pct small{ font-size:.4em; font-weight:700; margin-left:.12em; opacity:.9; }
+  .meta{ margin-top:14px; font-size:12px; opacity:.7; line-height:1.5; }
+  .meta .stale{ color:#ffd479; font-weight:600; }
+
+  @media (prefers-reduced-motion:reduce){
+    .wave{ animation:none; }
+    .water{ transition-duration:.01s; }
+  }
+</style>
+</head>
+<body>
+<main class="stage" id="stage" role="img" aria-label="Mullaperiyar dam water level">
+
+  <header>
+    <h1>Mullaperiyar Dam</h1>
+    <p>Periyar reservoir &middot; water level</p>
+  </header>
+
+  <div class="danger-line"><span>Danger level &middot; 142 ft</span></div>
+
+  <div class="water" id="water">
+    <div class="wave b"></div>
+    <div class="wave a"></div>
+  </div>
+
+  <section class="readout" id="readout">
+    <div class="pct"><span id="lvl">0.00</span><small>ft</small></div>
+    <div class="meta">
+      As of <span id="date">&hellip;</span><span id="stale"></span><br>
+      Source: Tamil Nadu Agriculture Dept &middot; Periyar reservoir
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var DANGER_FT = 142;
+  // Shown if data.json can't be loaded (e.g. opening this file straight from disk).
+  var FALLBACK = { level_ft: 119.25, date: "2026-12-09" };
+
+  var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function $(id){ return document.getElementById(id); }
+
+  function load() {
+    return fetch("data.json?" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function (d) { if (typeof d.level_ft !== "number") throw new Error("bad data"); return d; })
+      .catch(function () { return FALLBACK; });
+  }
+
+  function parseDate(s) {
+    var m;
+    if ((m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ""))) return new Date(+m[1], +m[2] - 1, +m[3]);
+    if ((m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(s || ""))) return new Date(+m[3], +m[2] - 1, +m[1]);
+    return null;
+  }
+
+  function render(d) {
+    var level = d.level_ft;
+    var ratio = level / DANGER_FT;
+    var fill = Math.max(0, Math.min(1, ratio));
+    var isDanger = level >= DANGER_FT;
+
+    $("water").classList.toggle("is-danger", isDanger);
+
+    // water height = share of the area between the screen bottom and the danger line
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        $("water").style.height = "calc((var(--vh) - var(--head)) * " + fill + ")";
+      });
+    });
+
+    var dt = parseDate(d.date);
+    if (dt) {
+      $("date").textContent = dt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      var ageDays = (Date.now() - dt.getTime()) / 864e5;
+      if (ageDays > 3) $("stale").innerHTML = ' &middot; <span class="stale">data may be out of date</span>';
+    } else {
+      $("date").textContent = "latest reading";
+    }
+
+    $("stage").setAttribute("aria-label",
+      "Mullaperiyar dam water level " + level.toFixed(2) + " feet; danger level is " + DANGER_FT + " feet");
+
+    // count-up in step with the fill
+    if (reduceMotion) {
+      $("lvl").textContent = level.toFixed(2);
+      return;
+    }
+    var t0 = null, dur = 3600;
+    function tick(ts) {
+      if (t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      $("lvl").textContent = (level * e).toFixed(2);
+      if (k < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  load().then(render);
+})();
+</script>
+</body>
+</html>
