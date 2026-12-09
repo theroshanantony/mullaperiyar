@@ -1,0 +1,26 @@
+name: Update dam level
+
+on:
+  schedule:
+    - cron: "30 4 * * *"   # 10:00 IST
+    - cron: "30 10 * * *"  # 16:00 IST, catches a late update on the source site
+  workflow_dispatch:       # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch latest Periyar level
+        run: python3 scripts/update.py
+
+      - name: Commit if changed
+        run: |
+          git config user.name "dam-level-bot"
+          git config user.email "dam-level-bot@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet || (git commit -m "Update dam level" && git push)
