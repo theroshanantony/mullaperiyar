@@ -9,10 +9,6 @@ A single-page site showing the Periyar reservoir level as animated water filling
 - `scripts/update.py` reads the Periyar row from https://tnagriculture.in/ARS/home/reservoir and rewrites `data.json`.
 - `.github/workflows/update.yml` runs that script twice a day on GitHub and commits the result.
 
-## Put it online (free)
+## Questions?
 
-1. Create a GitHub repository and push these files to it.
-2. Settings > Pages > deploy from the `main` branch, root folder.
-3. Actions tab > "Update dam level" > Run workflow once, to confirm it can reach the source site.
-
-After that it refreshes itself every day.
+I don't intend to cause any kind of issues or panic against anyone, so incase of any issues, contact me at roshanantony2051@gmail.com
