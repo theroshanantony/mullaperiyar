@@ -11,4 +11,4 @@ A single-page site showing the Periyar reservoir level as animated water filling
 
 ## Questions?
 
-I don't intend to cause any kind of issues or panic against anyone, so incase of any issues, contact me at roshanantony2051@gmail.com
+I don't intend to cause any kind of issues or panic, so incase of any issues, contact me at roshanantony2051@gmail.com
