@@ -14,9 +14,9 @@ import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
 
-URL = "https://tnagriculture.in/ARS/home/reservoir"
+BASE_URL = "https://tnagriculture.in/ARS/home/reservoir"
 OUT = Path(__file__).resolve().parent.parent / "data.json"
-LEVEL_COL = 3  # "Current Year Level (Feet)" is the 4th column of the table
+DEFAULT_LEVEL_COL = 3  # "Current Year Level (Feet)" is the 4th column of the table
 
 
 class RowParser(HTMLParser):
@@ -49,9 +49,16 @@ class RowParser(HTMLParser):
 
 def fetch(url):
     last = None
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    }
     for attempt in range(3):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (dam-level-bot)"})
+            req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=30) as resp:
                 return resp.read().decode("utf-8", errors="replace")
         except Exception as exc:  # noqa: BLE001
@@ -60,22 +67,42 @@ def fetch(url):
     raise SystemExit(f"Could not fetch {url}: {last}")
 
 
+def find_level_col(rows):
+    """Find the 'Current Year Level (Feet)' column index if a header row is present."""
+    for row in rows:
+        for idx, cell in enumerate(row):
+            normalized = " ".join(cell.lower().split())
+            if "current year level" in normalized and "feet" in normalized:
+                return idx
+    return DEFAULT_LEVEL_COL
+
+
 def parse(html):
     parser = RowParser()
     parser.feed(html)
 
+    level_col = find_level_col(parser.rows)
     level = None
+
     for row in parser.rows:
-        if row and row[0].strip().lower().startswith("periyar"):
-            if len(row) <= LEVEL_COL:
+        if not row:
+            continue
+        name = row[0].strip().lower().rstrip("*").strip()
+        if name.startswith("periyar"):
+            if len(row) <= level_col:
                 continue
             try:
-                level = float(row[LEVEL_COL])
+                level = float(row[level_col])
             except ValueError:
                 continue
             break
+
     if level is None:
+        sample_labels = [r[0] for r in parser.rows if r][:20]
+        print(f"Debug: fetched {len(html)} chars, {len(parser.rows)} rows, level_col={level_col}")
+        print(f"Debug: first cell of up to 20 rows: {sample_labels}")
         raise SystemExit("Periyar row not found - has the page layout changed?")
+
     if not (0 < level <= 160):
         raise SystemExit(f"Periyar level {level} looks wrong; not writing data.json")
 
@@ -92,17 +119,23 @@ def parse(html):
 
 
 def main():
+    ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+    today_ist = datetime.datetime.now(ist).date().isoformat()
+    url = f"{BASE_URL}/{today_ist}"
+
     if len(sys.argv) > 1:
         html = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
+        source = sys.argv[1]
     else:
-        html = fetch(URL)
+        html = fetch(url)
+        source = url
 
     level, date = parse(html)
     data = {
         "level_ft": level,
         "date": date,
         "updated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "source": URL,
+        "source": source,
     }
     OUT.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     print(f"Periyar level {level} ft on {date} -> {OUT}")
