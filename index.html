@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mullaperiyar Dam Level</title>
 <meta name="description" content="Daily water level of the Mullaperiyar (Periyar) dam against its 142 ft danger level.">
+<meta name="theme-color" content="#0a3a8a">
+
+<!-- Link preview (WhatsApp, Telegram, X ...).
+     After you deploy, replace YOUR-USERNAME and the repo name below with your real address. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mullaperiyar Dam Level">
+<meta property="og:description" content="Daily water level of the Mullaperiyar (Periyar) dam against its 142 ft danger level.">
+<meta property="og:url" content="https://YOUR-USERNAME.github.io/mullaperiyar/">
+<meta property="og:image" content="https://YOUR-USERNAME.github.io/mullaperiyar/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a3a8a'/%3E%3Cpath d='M0 19Q8 13 16 19T32 19V32H0Z' fill='%2352b6ff'/%3E%3Cpath d='M0 8H32' stroke='%23ff5252' stroke-width='2' stroke-dasharray='4 3'/%3E%3C/svg%3E">
+
 <style>
   :root{
     --vh:100vh;
@@ -12,6 +27,7 @@
     --water-top:#52b6ff;
     --water-bot:#0a3a8a;
     --danger:#ff5252;
+    --span:calc(var(--vh) - var(--head));   /* pixel height of 0 ft .. 142 ft */
   }
   @supports (height:100dvh){ :root{ --vh:100dvh; } }
 
@@ -20,15 +36,30 @@
   body{
     background:linear-gradient(#08111f, #12213a);
     color:#fff;
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,"Nirmala UI","Noto Sans Tamil","Noto Sans Malayalam",sans-serif;
     overflow:hidden;
   }
   .stage{ position:fixed; inset:0; }
 
-  /* ---------- header ---------- */
-  header{ position:absolute; z-index:5; top:max(18px,3vh); left:max(18px,5vw); }
-  header h1{ font-size:clamp(20px,3.4vw,30px); font-weight:650; letter-spacing:.01em; }
+  /* ---------- header + controls ---------- */
+  header{ position:absolute; z-index:5; top:max(18px,3vh); left:max(18px,5vw); max-width:60vw; }
+  header h1{ font-size:clamp(20px,3.4vw,30px); font-weight:650; letter-spacing:.01em; line-height:1.25; }
   header p{ margin-top:4px; font-size:clamp(12px,1.6vw,14px); color:#9db2cf; letter-spacing:.06em; text-transform:uppercase; }
+
+  .controls{
+    position:absolute; z-index:7; top:max(18px,3vh); right:max(14px,3vw);
+    display:flex; gap:8px; align-items:center;
+  }
+  .seg{ display:flex; background:rgba(255,255,255,.1); border-radius:999px; padding:3px; }
+  .seg button, .share{
+    font:inherit; font-size:13px; font-weight:600; color:#fff; cursor:pointer;
+    border:0; background:transparent; border-radius:999px; padding:6px 11px; line-height:1.2;
+  }
+  .seg button[aria-pressed="true"]{ background:#fff; color:#0a2a5e; }
+  .seg button:not([aria-pressed="true"]):hover, .share:hover{ background:rgba(255,255,255,.16); }
+  .share{ background:rgba(255,255,255,.1); display:flex; gap:6px; align-items:center; padding:7px 12px; }
+  .share svg{ width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  button:focus-visible{ outline:2px solid #ffd479; outline-offset:2px; }
 
   /* ---------- danger marker ---------- */
   .danger-line{
@@ -41,6 +72,19 @@
     background:var(--danger); color:#fff;
     font-size:12px; font-weight:650; letter-spacing:.08em; text-transform:uppercase;
     padding:5px 10px; border-radius:999px; white-space:nowrap;
+  }
+
+  /* ---------- scale tick marks ---------- */
+  .tick{
+    position:absolute; right:0; z-index:4; width:22px; height:0;
+    bottom:calc(var(--span) * var(--ft) / 142);
+    border-top:1px solid rgba(255,255,255,.6);
+    pointer-events:none;
+  }
+  .tick span{
+    position:absolute; right:28px; top:3px; white-space:nowrap;
+    font-size:11px; font-weight:600; color:rgba(255,255,255,.85);
+    text-shadow:0 1px 6px rgba(0,0,0,.5); font-variant-numeric:tabular-nums;
   }
 
   /* ---------- water body ---------- */
@@ -67,17 +111,56 @@
   .readout{
     position:absolute; z-index:6;
     left:max(18px,5vw); bottom:max(24px,5vh);
-    max-width:min(62vw,640px);
+    max-width:min(calc(100vw - 36px), 720px);
     text-shadow:0 2px 14px rgba(0,0,0,.4);
   }
   .pct{ font-size:clamp(58px,12vw,128px); font-weight:700; line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
   .pct small{ font-size:.4em; font-weight:700; margin-left:.12em; opacity:.9; }
-  .meta{ margin-top:14px; font-size:12px; opacity:.7; line-height:1.5; }
+
+  .trend{
+    display:inline-flex; gap:8px; align-items:center; margin-top:12px;
+    background:rgba(255,255,255,.14); border-radius:999px; padding:6px 13px;
+    font-size:clamp(13px,1.7vw,15px); font-weight:600; text-shadow:none;
+  }
+  .trend:empty{ display:none; }
+
+  .stats{
+    display:grid; grid-template-columns:repeat(4,auto); justify-content:start;
+    gap:12px 30px; margin-top:16px;
+  }
+  .stats:empty{ display:none; }
+  .stat dt{ font-size:11px; letter-spacing:.07em; text-transform:uppercase; opacity:.72; font-weight:600; }
+  .stat dd{ margin-top:3px; font-size:clamp(15px,2vw,19px); font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .stat dd small{ font-size:.72em; font-weight:500; opacity:.8; margin-left:2px; }
+  .stat dd em{ font-style:normal; font-size:.76em; font-weight:500; opacity:.85; margin-left:4px; }
+
+  .meta{ margin-top:16px; font-size:12px; opacity:.72; line-height:1.55; }
   .meta .stale{ color:#ffd479; font-weight:600; }
 
+  .toast{
+    position:fixed; z-index:9; left:50%; bottom:max(20px,4vh);
+    transform:translate(-50%,20px); opacity:0; pointer-events:none;
+    background:#fff; color:#0a2a5e; font-size:14px; font-weight:600;
+    padding:10px 18px; border-radius:999px; box-shadow:0 6px 24px rgba(0,0,0,.35);
+    transition:opacity .25s, transform .25s;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+
+  @media (max-width:640px){
+    :root{ --head:clamp(120px, calc(var(--vh) * .17), 160px); }
+    .controls{ top:12px; left:max(18px,5vw); right:auto; }
+    header{ top:58px; max-width:none; right:14px; }
+    .danger-line span{ right:auto; left:max(18px,5vw); top:8px; }
+    .stats{ grid-template-columns:repeat(2,auto); gap:12px 26px; }
+    .tick span{ font-size:10px; }
+  }
+  @media (max-height:520px){
+    .tick{ display:none; }
+  }
   @media (prefers-reduced-motion:reduce){
     .wave{ animation:none; }
     .water{ transition-duration:.01s; }
+    .toast{ transition:none; }
   }
 </style>
 </head>
@@ -85,11 +168,27 @@
 <main class="stage" id="stage" role="img" aria-label="Mullaperiyar dam water level">
 
   <header>
-    <h1>Mullaperiyar Dam</h1>
-    <p>Periyar reservoir &middot; water level</p>
+    <h1 id="t-title">Mullaperiyar Dam</h1>
+    <p id="t-sub">Periyar reservoir &middot; water level</p>
   </header>
 
-  <div class="danger-line"><span>Maximum Permissible level &middot; 142 ft</span></div>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="ta" aria-pressed="false" lang="ta">தமிழ்</button>
+      <button type="button" data-lang="ml" aria-pressed="false" lang="ml">മലയാളം</button>
+    </div>
+    <button type="button" class="share" id="share">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+      <span id="t-share">Share</span>
+    </button>
+  </div>
+
+  <div class="danger-line"><span id="t-danger">Danger level &middot; 142 ft</span></div>
+
+  <div class="tick" style="--ft:140"><span>140</span></div>
+  <div class="tick" style="--ft:120"><span>120</span></div>
+  <div class="tick" style="--ft:100"><span>100</span></div>
 
   <div class="water" id="water">
     <div class="wave b"></div>
@@ -97,28 +196,110 @@
   </div>
 
   <section class="readout" id="readout">
-    <div class="pct"><span id="lvl">0.00</span><small>ft</small></div>
+    <div class="pct"><span id="lvl">0.00</span><small id="t-ft">ft</small></div>
+    <div class="trend" id="trend"></div>
+    <dl class="stats" id="stats"></dl>
     <div class="meta">
-      As of <span id="date">&hellip;</span><span id="stale"></span><br>
-      Source: Tamil Nadu Agriculture Dept &middot; Periyar reservoir
+      <span id="t-asof">As of</span> <span id="date">&hellip;</span><span id="checked"></span><span id="stale"></span><br>
+      <span id="t-source">Source: Tamil Nadu Agriculture Dept &middot; Periyar reservoir</span>
     </div>
   </section>
 </main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
   var DANGER_FT = 142;
   // Shown if data.json can't be loaded (e.g. opening this file straight from disk).
-  var FALLBACK = { level_ft: 119.25, date: "2026-12-09" };
+  var FALLBACK = {
+    level_ft: 119.25, date: "2026-12-09",
+    capacity_mcft: 10570, storage_mcft: 2493,
+    inflow_cusecs: 316, outflow_cusecs: 733, last_year_level_ft: 138.4
+  };
+
+  var T = {
+    en: {
+      locale: "en-IN", doc: "Mullaperiyar Dam Level",
+      title: "Mullaperiyar Dam", sub: "Periyar reservoir · water level",
+      danger: "Danger level · 142 ft", ft: "ft",
+      inflow: "Inflow", outflow: "Outflow", storage: "Storage", lastYear: "Same day last year",
+      cusecs: "cusecs", mcft: "M.cft", of: "of",
+      asOf: "As of", checked: "checked", ist: "IST",
+      source: "Source: Tamil Nadu Agriculture Dept · Periyar reservoir",
+      stale: "data may be out of date",
+      draining: "Falling – outflow is higher than inflow",
+      filling: "Rising – inflow is higher than outflow",
+      steady: "Steady – inflow equals outflow",
+      share: "Share", copied: "Link copied",
+      shareText: function (l) { return "Mullaperiyar dam level: " + l + " ft (danger level 142 ft)"; },
+      aria: function (l) { return "Mullaperiyar dam water level " + l + " feet; danger level is 142 feet"; }
+    },
+    ta: {
+      locale: "ta-IN", doc: "முல்லைப் பெரியாறு அணை நீர்மட்டம்",
+      title: "முல்லைப் பெரியாறு அணை", sub: "பெரியாறு நீர்த்தேக்கம் · நீர்மட்டம்",
+      danger: "அபாய அளவு · 142 அடி", ft: "அடி",
+      inflow: "நீர்வரத்து", outflow: "வெளியேற்றம்", storage: "நீர் இருப்பு", lastYear: "கடந்த ஆண்டு இதே நாள்",
+      cusecs: "கனஅடி/வி", mcft: "M.cft", of: "/",
+      asOf: "நிலவரம்:", checked: "சரிபார்த்தது", ist: "IST",
+      source: "ஆதாரம்: தமிழ்நாடு வேளாண்மைத் துறை · பெரியாறு நீர்த்தேக்கம்",
+      stale: "தகவல் பழையதாக இருக்கலாம்",
+      draining: "குறைகிறது – வரத்தை விட வெளியேற்றம் அதிகம்",
+      filling: "உயர்கிறது – வெளியேற்றத்தை விட வரத்து அதிகம்",
+      steady: "நிலையாக உள்ளது – வரத்தும் வெளியேற்றமும் சமம்",
+      share: "பகிர்", copied: "இணைப்பு நகலெடுக்கப்பட்டது",
+      shareText: function (l) { return "முல்லைப் பெரியாறு அணை நீர்மட்டம்: " + l + " அடி (அபாய அளவு 142 அடி)"; },
+      aria: function (l) { return "முல்லைப் பெரியாறு அணை நீர்மட்டம் " + l + " அடி; அபாய அளவு 142 அடி"; }
+    },
+    ml: {
+      locale: "ml-IN", doc: "മുല്ലപ്പെരിയാർ അണക്കെട്ട് ജലനിരപ്പ്",
+      title: "മുല്ലപ്പെരിയാർ അണക്കെട്ട്", sub: "പെരിയാർ ജലസംഭരണി · ജലനിരപ്പ്",
+      danger: "അപകട നില · 142 അടി", ft: "അടി",
+      inflow: "നീരൊഴുക്ക് (വരവ്)", outflow: "പുറത്തേക്ക്", storage: "സംഭരണം", lastYear: "കഴിഞ്ഞ വർഷം ഇതേ ദിവസം",
+      cusecs: "ക്യൂസെക്സ്", mcft: "M.cft", of: "/",
+      asOf: "ഏറ്റവും പുതിയ വിവരം:", checked: "പരിശോധിച്ചത്", ist: "IST",
+      source: "ഉറവിടം: തമിഴ്‌നാട് കൃഷി വകുപ്പ് · പെരിയാർ ജലസംഭരണി",
+      stale: "വിവരം പഴയതാകാം",
+      draining: "താഴുന്നു – വരവിനേക്കാൾ കൂടുതൽ പുറത്തേക്ക് ഒഴുക്കുന്നു",
+      filling: "ഉയരുന്നു – പുറത്തേക്കുള്ളതിനേക്കാൾ കൂടുതൽ വരവ്",
+      steady: "സ്ഥിരം – വരവും പുറത്തേക്കും തുല്യം",
+      share: "പങ്കിടുക", copied: "ലിങ്ക് പകർത്തി",
+      shareText: function (l) { return "മുല്ലപ്പെരിയാർ അണക്കെട്ട് ജലനിരപ്പ്: " + l + " അടി (അപകട നില 142 അടി)"; },
+      aria: function (l) { return "മുല്ലപ്പെരിയാർ അണക്കെട്ട് ജലനിരപ്പ് " + l + " അടി; അപകട നില 142 അടി"; }
+    }
+  };
 
   var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var data = null;
+  var lang = "en";
 
-  function $(id){ return document.getElementById(id); }
+  function $(id) { return document.getElementById(id); }
+  function isNum(v) { return typeof v === "number" && isFinite(v); }
+  function fmt(n, dp) { return n.toLocaleString("en-IN", { minimumFractionDigits: dp || 0, maximumFractionDigits: dp || 0 }); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
+  /* ---------- language ---------- */
+  function pickLang() {
+    var q = /[?&]lang=(en|ta|ml)\b/.exec(location.search);
+    if (q) return q[1];
+    try { var s = localStorage.getItem("lang"); if (T[s]) return s; } catch (e) {}
+    var n = (navigator.language || "en").slice(0, 2).toLowerCase();
+    return T[n] ? n : "en";
+  }
+
+  function setLang(l) {
+    lang = l;
+    try { localStorage.setItem("lang", l); } catch (e) {}
+    document.documentElement.lang = l;
+    var btns = document.querySelectorAll("[data-lang]");
+    for (var i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-lang") === l ? "true" : "false");
+    renderText();
+  }
+
+  /* ---------- data ---------- */
   function load() {
     return fetch("data.json?" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
-      .then(function (d) { if (typeof d.level_ft !== "number") throw new Error("bad data"); return d; })
+      .then(function (d) { if (!isNum(d.level_ft)) throw new Error("bad data"); return d; })
       .catch(function () { return FALLBACK; });
   }
 
@@ -129,38 +310,79 @@
     return null;
   }
 
-  function render(d) {
-    var level = d.level_ft;
-    var ratio = level / DANGER_FT;
-    var fill = Math.max(0, Math.min(1, ratio));
-    var isDanger = level >= DANGER_FT;
+  /* ---------- text (re-run whenever the language changes) ---------- */
+  function renderText() {
+    var t = T[lang];
+    document.title = t.doc;
+    $("t-title").textContent = t.title;
+    $("t-sub").textContent = t.sub;
+    $("t-danger").textContent = t.danger;
+    $("t-ft").textContent = t.ft;
+    $("t-share").textContent = t.share;
+    $("t-asof").textContent = t.asOf;
+    $("t-source").textContent = t.source;
+    if (!data) return;
 
-    $("water").classList.toggle("is-danger", isDanger);
+    var d = data, level = d.level_ft;
+    $("stage").setAttribute("aria-label", t.aria(level.toFixed(2)));
+
+    // date, last-checked time, staleness
+    var dt = parseDate(d.date);
+    $("date").textContent = dt
+      ? dt.toLocaleDateString(t.locale, { day: "numeric", month: "short", year: "numeric" })
+      : "…";
+
+    var chk = d.updated_at ? new Date(d.updated_at) : null;
+    $("checked").innerHTML = chk && !isNaN(chk)
+      ? " &middot; " + esc(t.checked) + " " + esc(chk.toLocaleString(t.locale, {
+          day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata"
+        })) + " " + t.ist
+      : "";
+
+    var stale = dt && (Date.now() - dt.getTime()) / 864e5 > 3;
+    $("stale").innerHTML = stale ? ' &middot; <span class="stale">' + esc(t.stale) + "</span>" : "";
+
+    // filling / falling pill
+    var trend = "";
+    if (isNum(d.inflow_cusecs) && isNum(d.outflow_cusecs)) {
+      if (d.outflow_cusecs > d.inflow_cusecs) trend = "▼ " + t.draining;
+      else if (d.inflow_cusecs > d.outflow_cusecs) trend = "▲ " + t.filling;
+      else trend = "= " + t.steady;
+    }
+    $("trend").textContent = trend;
+
+    // stat tiles
+    var html = "";
+    function stat(label, value) { html += "<div class=\"stat\"><dt>" + esc(label) + "</dt><dd>" + value + "</dd></div>"; }
+    if (isNum(d.inflow_cusecs))  stat(t.inflow,  fmt(d.inflow_cusecs)  + "<small>" + esc(t.cusecs) + "</small>");
+    if (isNum(d.outflow_cusecs)) stat(t.outflow, fmt(d.outflow_cusecs) + "<small>" + esc(t.cusecs) + "</small>");
+    if (isNum(d.storage_mcft)) {
+      var cap = isNum(d.capacity_mcft) ? "<small>" + esc(t.of) + " " + fmt(d.capacity_mcft) + " " + esc(t.mcft) + "</small>"
+                                       : "<small>" + esc(t.mcft) + "</small>";
+      stat(t.storage, fmt(d.storage_mcft) + cap);
+    }
+    if (isNum(d.last_year_level_ft)) {
+      var diff = level - d.last_year_level_ft;
+      var sign = diff > 0 ? "+" : diff < 0 ? "−" : "";
+      stat(t.lastYear, fmt(d.last_year_level_ft, 2) + "<small>" + esc(t.ft) + "</small><em>(" + sign + fmt(Math.abs(diff), 2) + ")</em>");
+    }
+    $("stats").innerHTML = html;
+  }
+
+  /* ---------- water + number (runs once per load) ---------- */
+  function animate() {
+    var level = data.level_ft;
+    var fill = Math.max(0, Math.min(1, level / DANGER_FT));
+    $("water").classList.toggle("is-danger", level >= DANGER_FT);
 
     // water height = share of the area between the screen bottom and the danger line
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
-        $("water").style.height = "calc((var(--vh) - var(--head)) * " + fill + ")";
+        $("water").style.height = "calc(var(--span) * " + fill + ")";
       });
     });
 
-    var dt = parseDate(d.date);
-    if (dt) {
-      $("date").textContent = dt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-      var ageDays = (Date.now() - dt.getTime()) / 864e5;
-      if (ageDays > 3) $("stale").innerHTML = ' &middot; <span class="stale">data may be out of date</span>';
-    } else {
-      $("date").textContent = "latest reading";
-    }
-
-    $("stage").setAttribute("aria-label",
-      "Mullaperiyar dam water level " + level.toFixed(2) + " feet; danger level is " + DANGER_FT + " feet");
-
-    // count-up in step with the fill
-    if (reduceMotion) {
-      $("lvl").textContent = level.toFixed(2);
-      return;
-    }
+    if (reduceMotion) { $("lvl").textContent = level.toFixed(2); return; }
     var t0 = null, dur = 3600;
     function tick(ts) {
       if (t0 === null) t0 = ts;
@@ -172,7 +394,41 @@
     requestAnimationFrame(tick);
   }
 
-  load().then(render);
+  /* ---------- share ---------- */
+  var toastTimer;
+  function toast(msg) {
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+
+  function share() {
+    var t = T[lang];
+    var url = location.href.split("#")[0];
+    var text = t.shareText(data ? data.level_ft.toFixed(2) : "");
+    if (navigator.share) {
+      navigator.share({ title: t.title, text: text, url: url }).catch(function () {});
+      return;
+    }
+    var done = function () { toast(t.copied); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text + " " + url).then(done, function () { window.prompt(t.share, url); });
+    } else {
+      window.prompt(t.share, url);
+    }
+  }
+
+  /* ---------- go ---------- */
+  var seg = document.querySelectorAll("[data-lang]");
+  for (var i = 0; i < seg.length; i++) {
+    seg[i].addEventListener("click", function (e) { setLang(e.currentTarget.getAttribute("data-lang")); });
+  }
+  $("share").addEventListener("click", share);
+
+  setLang(pickLang());
+  load().then(function (d) { data = d; renderText(); animate(); });
 })();
 </script>
 </body>
