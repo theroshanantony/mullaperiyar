@@ -19,8 +19,9 @@ OUT = Path(__file__).resolve().parent.parent / "data.json"
 LEVEL_COL = 3  # "Current Year Level (Feet)" is the 4th column of the table
 
 
+
 class RowParser(HTMLParser):
-    """Collects every <tr> as a list of cell texts."""
+    """Collects table rows, handling missing closing tr tags."""
 
     def __init__(self):
         super().__init__()
@@ -28,10 +29,25 @@ class RowParser(HTMLParser):
         self._row = None
         self._cell = None
 
+    def _finish_cell(self):
+        if self._row is not None and self._cell is not None:
+            self._row.append(" ".join("".join(self._cell).split()))
+            self._cell = None
+
+    def _finish_row(self):
+        if self._row is not None:
+            self._finish_cell()
+            if self._row:
+                self.rows.append(self._row)
+            self._row = None
+
     def handle_starttag(self, tag, attrs):
         if tag == "tr":
+            self._finish_row()
             self._row = []
+
         elif tag in ("td", "th") and self._row is not None:
+            self._finish_cell()
             self._cell = []
 
     def handle_data(self, data):
@@ -39,13 +55,15 @@ class RowParser(HTMLParser):
             self._cell.append(data)
 
     def handle_endtag(self, tag):
-        if tag in ("td", "th") and self._row is not None and self._cell is not None:
-            self._row.append(" ".join("".join(self._cell).split()))
-            self._cell = None
-        elif tag == "tr" and self._row is not None:
-            self.rows.append(self._row)
-            self._row = None
+        if tag in ("td", "th"):
+            self._finish_cell()
 
+        elif tag == "tr":
+            self._finish_row()
+
+    def close(self):
+        super().close()
+        self._finish_row()
 
 def fetch(url):
     last = None
@@ -71,6 +89,7 @@ def num(cell):
 def parse(html):
     parser = RowParser()
     parser.feed(html)
+    parser.close()
 
     row = None
     for r in parser.rows:
