@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mullaperiyar Dam Level</title>
-<meta name="description" content="Daily water level of the Mullaperiyar (Periyar) dam against its 142 ft danger level.">
+<meta name="description" content="Daily water level of the Mullaperiyar (Periyar) dam against its 142 ft maximum permissible level.">
 <meta name="theme-color" content="#0a3a8a">
 
 <!-- Link preview (WhatsApp, Telegram, X ...).
      After you deploy, replace YOUR-USERNAME and the repo name below with your real address. -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mullaperiyar Dam Level">
-<meta property="og:description" content="Daily water level of the Mullaperiyar (Periyar) dam against its 142 ft danger level.">
+<meta property="og:description" content="Daily water level of the Mullaperiyar (Periyar) dam against its 142 ft maximum permissible level.">
 <meta property="og:url" content="https://YOUR-USERNAME.github.io/mullaperiyar/">
 <meta property="og:image" content="https://YOUR-USERNAME.github.io/mullaperiyar/preview.png">
 <meta property="og:image:width" content="1200">
@@ -87,6 +87,20 @@
     text-shadow:0 1px 6px rgba(0,0,0,.5); font-variant-numeric:tabular-nums;
   }
 
+  /* ---------- same day last year marker ---------- */
+  .lymark{
+    position:absolute; right:0; z-index:4; width:44px; height:0;
+    bottom:calc(var(--span) * var(--ft, 0) / 142);
+    border-top:2px dotted #ffd479;
+  }
+  .lymark::before{ content:""; position:absolute; right:0; top:-9px; width:120px; height:20px; } /* easy hover target */
+  .sw{ display:inline-block; width:18px; margin-right:6px; vertical-align:middle; border-top:2px dotted #ffd479; }
+  .lymark span{
+    position:absolute; right:52px; top:-7px; white-space:nowrap;
+    font-size:10px; font-weight:700; letter-spacing:.07em; text-transform:uppercase;
+    color:#ffd479; text-shadow:0 1px 6px rgba(0,0,0,.6);
+  }
+
   /* ---------- water body ---------- */
   .water{
     position:absolute; left:0; right:0; bottom:0; z-index:2;
@@ -153,6 +167,8 @@
     .danger-line span{ right:auto; left:max(18px,5vw); top:8px; }
     .stats{ grid-template-columns:repeat(2,auto); gap:12px 26px; }
     .tick span{ font-size:10px; }
+    .lymark{ width:26px; }
+    .lymark span{ display:none; }  /* the stats tile carries the same amber swatch */
   }
   @media (max-height:520px){
     .tick{ display:none; }
@@ -184,11 +200,11 @@
     </button>
   </div>
 
-  <div class="danger-line"><span id="t-danger">Danger level &middot; 142 ft</span></div>
+  <div class="danger-line"><span id="t-danger">Max permissible level &middot; 142 ft</span></div>
 
-  <div class="tick" style="--ft:140"><span>140</span></div>
   <div class="tick" style="--ft:120"><span>120</span></div>
   <div class="tick" style="--ft:100"><span>100</span></div>
+  <div class="lymark" id="lymark" hidden><span id="t-ly">Last year</span></div>
 
   <div class="water" id="water">
     <div class="wave b"></div>
@@ -221,8 +237,8 @@
     en: {
       locale: "en-IN", doc: "Mullaperiyar Dam Level",
       title: "Mullaperiyar Dam", sub: "Periyar reservoir · water level",
-      danger: "Danger level · 142 ft", ft: "ft",
-      inflow: "Inflow", outflow: "Outflow", storage: "Storage", lastYear: "Same day last year",
+      danger: "Max permissible level · 142 ft", ft: "ft",
+      inflow: "Inflow", outflow: "Outflow", storage: "Storage", lastYear: "Same day last year", lastYearShort: "Last year",
       cusecs: "cusecs", mcft: "M.cft", of: "of",
       asOf: "As of", checked: "checked", ist: "IST",
       source: "Source: Tamil Nadu Agriculture Dept · Periyar reservoir",
@@ -231,14 +247,14 @@
       filling: "Rising – inflow is higher than outflow",
       steady: "Steady – inflow equals outflow",
       share: "Share", copied: "Link copied",
-      shareText: function (l) { return "Mullaperiyar dam level: " + l + " ft (danger level 142 ft)"; },
-      aria: function (l) { return "Mullaperiyar dam water level " + l + " feet; danger level is 142 feet"; }
+      shareText: function (l) { return "Mullaperiyar dam level: " + l + " ft (max permissible level 142 ft)"; },
+      aria: function (l) { return "Mullaperiyar dam water level " + l + " feet; max permissible level is 142 feet"; }
     },
     ta: {
       locale: "ta-IN", doc: "முல்லைப் பெரியாறு அணை நீர்மட்டம்",
       title: "முல்லைப் பெரியாறு அணை", sub: "பெரியாறு நீர்த்தேக்கம் · நீர்மட்டம்",
-      danger: "அபாய அளவு · 142 அடி", ft: "அடி",
-      inflow: "நீர்வரத்து", outflow: "வெளியேற்றம்", storage: "நீர் இருப்பு", lastYear: "கடந்த ஆண்டு இதே நாள்",
+      danger: "அனுமதிக்கப்பட்ட அதிகபட்ச அளவு · 142 அடி", ft: "அடி",
+      inflow: "நீர்வரத்து", outflow: "வெளியேற்றம்", storage: "நீர் இருப்பு", lastYear: "கடந்த ஆண்டு இதே நாள்", lastYearShort: "கடந்த ஆண்டு",
       cusecs: "கனஅடி/வி", mcft: "M.cft", of: "/",
       asOf: "நிலவரம்:", checked: "சரிபார்த்தது", ist: "IST",
       source: "ஆதாரம்: தமிழ்நாடு வேளாண்மைத் துறை · பெரியாறு நீர்த்தேக்கம்",
@@ -247,14 +263,14 @@
       filling: "உயர்கிறது – வெளியேற்றத்தை விட வரத்து அதிகம்",
       steady: "நிலையாக உள்ளது – வரத்தும் வெளியேற்றமும் சமம்",
       share: "பகிர்", copied: "இணைப்பு நகலெடுக்கப்பட்டது",
-      shareText: function (l) { return "முல்லைப் பெரியாறு அணை நீர்மட்டம்: " + l + " அடி (அபாய அளவு 142 அடி)"; },
-      aria: function (l) { return "முல்லைப் பெரியாறு அணை நீர்மட்டம் " + l + " அடி; அபாய அளவு 142 அடி"; }
+      shareText: function (l) { return "முல்லைப் பெரியாறு அணை நீர்மட்டம்: " + l + " அடி (அனுமதிக்கப்பட்ட அதிகபட்ச அளவு 142 அடி)"; },
+      aria: function (l) { return "முல்லைப் பெரியாறு அணை நீர்மட்டம் " + l + " அடி; அனுமதிக்கப்பட்ட அதிகபட்ச அளவு 142 அடி"; }
     },
     ml: {
       locale: "ml-IN", doc: "മുല്ലപ്പെരിയാർ അണക്കെട്ട് ജലനിരപ്പ്",
       title: "മുല്ലപ്പെരിയാർ അണക്കെട്ട്", sub: "പെരിയാർ ജലസംഭരണി · ജലനിരപ്പ്",
-      danger: "അപകട നില · 142 അടി", ft: "അടി",
-      inflow: "നീരൊഴുക്ക് (വരവ്)", outflow: "പുറത്തേക്ക്", storage: "സംഭരണം", lastYear: "കഴിഞ്ഞ വർഷം ഇതേ ദിവസം",
+      danger: "അനുവദനീയമായ പരമാവധി നില · 142 അടി", ft: "അടി",
+      inflow: "നീരൊഴുക്ക് (വരവ്)", outflow: "പുറത്തേക്ക്", storage: "സംഭരണം", lastYear: "കഴിഞ്ഞ വർഷം ഇതേ ദിവസം", lastYearShort: "കഴിഞ്ഞ വർഷം",
       cusecs: "ക്യൂസെക്സ്", mcft: "M.cft", of: "/",
       asOf: "ഏറ്റവും പുതിയ വിവരം:", checked: "പരിശോധിച്ചത്", ist: "IST",
       source: "ഉറവിടം: തമിഴ്‌നാട് കൃഷി വകുപ്പ് · പെരിയാർ ജലസംഭരണി",
@@ -263,8 +279,8 @@
       filling: "ഉയരുന്നു – പുറത്തേക്കുള്ളതിനേക്കാൾ കൂടുതൽ വരവ്",
       steady: "സ്ഥിരം – വരവും പുറത്തേക്കും തുല്യം",
       share: "പങ്കിടുക", copied: "ലിങ്ക് പകർത്തി",
-      shareText: function (l) { return "മുല്ലപ്പെരിയാർ അണക്കെട്ട് ജലനിരപ്പ്: " + l + " അടി (അപകട നില 142 അടി)"; },
-      aria: function (l) { return "മുല്ലപ്പെരിയാർ അണക്കെട്ട് ജലനിരപ്പ് " + l + " അടി; അപകട നില 142 അടി"; }
+      shareText: function (l) { return "മുല്ലപ്പെരിയാർ അണക്കെട്ട് ജലനിരപ്പ്: " + l + " അടി (അനുവദനീയമായ പരമാവധി നില 142 അടി)"; },
+      aria: function (l) { return "മുല്ലപ്പെരിയാർ അണക്കെട്ട് ജലനിരപ്പ് " + l + " അടി; അനുവദനീയമായ പരമാവധി നില 142 അടി"; }
     }
   };
 
@@ -326,6 +342,17 @@
     var d = data, level = d.level_ft;
     $("stage").setAttribute("aria-label", t.aria(level.toFixed(2)));
 
+    // dotted marker for the same day last year (label only; the value is in the stats row)
+    var ly = $("lymark");
+    if (isNum(d.last_year_level_ft) && d.last_year_level_ft > 0) {
+      ly.hidden = false;
+      ly.style.setProperty("--ft", Math.min(d.last_year_level_ft, 150));
+      ly.title = t.lastYear + ": " + fmt(d.last_year_level_ft, 2) + " " + t.ft;
+      $("t-ly").textContent = t.lastYearShort;
+    } else {
+      ly.hidden = true;
+    }
+
     // date, last-checked time, staleness
     var dt = parseDate(d.date);
     $("date").textContent = dt
@@ -353,7 +380,7 @@
 
     // stat tiles
     var html = "";
-    function stat(label, value) { html += "<div class=\"stat\"><dt>" + esc(label) + "</dt><dd>" + value + "</dd></div>"; }
+    function stat(label, value, swatch) { html += "<div class=\"stat\"><dt>" + (swatch ? "<i class=\"sw\"></i>" : "") + esc(label) + "</dt><dd>" + value + "</dd></div>"; }
     if (isNum(d.inflow_cusecs))  stat(t.inflow,  fmt(d.inflow_cusecs)  + "<small>" + esc(t.cusecs) + "</small>");
     if (isNum(d.outflow_cusecs)) stat(t.outflow, fmt(d.outflow_cusecs) + "<small>" + esc(t.cusecs) + "</small>");
     if (isNum(d.storage_mcft)) {
@@ -364,7 +391,7 @@
     if (isNum(d.last_year_level_ft)) {
       var diff = level - d.last_year_level_ft;
       var sign = diff > 0 ? "+" : diff < 0 ? "−" : "";
-      stat(t.lastYear, fmt(d.last_year_level_ft, 2) + "<small>" + esc(t.ft) + "</small><em>(" + sign + fmt(Math.abs(diff), 2) + ")</em>");
+      stat(t.lastYear, fmt(d.last_year_level_ft, 2) + "<small>" + esc(t.ft) + "</small><em>(" + sign + fmt(Math.abs(diff), 2) + ")</em>", true);
     }
     $("stats").innerHTML = html;
   }
