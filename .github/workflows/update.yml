@@ -3,6 +3,7 @@ name: Update dam level
 on:
   schedule:
     - cron: "30 4 * * *"   # 10:00 IST
+    - cron: "30 6 * * *"  # 12:00 IST
     - cron: "30 10 * * *"  # 16:00 IST, catches a late update on the source site
   workflow_dispatch:       # lets you run it by hand from the Actions tab
 
