@@ -1,6 +1,6 @@
 # Mullaperiyar Dam Level
 
-A single-page site showing the Periyar reservoir level as animated water filling the screen. The scale is 0 to 142 ft, and the 142 ft danger level is the dashed red line. Tick marks on the right edge show 100, 120 and 140 ft.
+Hey all! So I've made a single-page site showing the Periyar reservoir level as animated water filling the screen. The scale is 0 to 142 ft, and the 142 ft danger level is the dashed red line. Tick marks on the right edge show 100, 120 and last year's level. The maximum height of the dam is 152 ft.
 
 It also shows inflow and outflow (cusecs), whether the level is rising or falling, storage against full capacity, the level on the same day last year, and when the data was last checked. The page works in English, Tamil and Malayalam, and has a Share button.
 
