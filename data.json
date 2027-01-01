@@ -1,12 +1,12 @@
 {
   "level_ft": 116.0,
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "full_depth_ft": 152.0,
   "capacity_mcft": 10570.0,
   "storage_mcft": 1907.0,
   "inflow_cusecs": 131.0,
   "outflow_cusecs": 333.0,
   "last_year_level_ft": 131.8,
-  "updated_at": "2026-12-31T18:01:59Z",
+  "updated_at": "2027-01-01T13:04:54Z",
   "source": "https://tnagriculture.in/ARS/home/reservoir"
 }
